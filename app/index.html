@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EPG Masque · Protection vidéo</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <div class="logo">
+          <img src="mark.svg" width="39" alt="" /><span
+            >EPG <strong>Masque</strong></span
+          >
+        </div>
+        <span class="offline"><i></i> Traitement local</span>
+        <div class="grow"></div>
+        <button id="help" class="plain"><i data-i="help"></i>Aide</button>
+        <button id="open"><i data-i="folder"></i>Ouvrir</button>
+        <button id="export" class="primary" disabled>
+          <i data-i="export"></i>Exporter en MP4
+        </button>
+        <button
+          id="exit"
+          class="icon plain"
+          title="Quitter le studio"
+          aria-label="Quitter"
+        >
+          <i data-i="off"></i>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <h1 id="name">Protéger une vidéo</h1>
+          <div id="spec">
+            Masquez les données privées avant de diffuser un cours.
+          </div>
+        </div>
+        <span id="sync" role="status"></span>
+      </div>
+      <section
+        class="review"
+        id="review"
+        hidden
+        aria-label="Contrôle avant export"
+      >
+        <div class="sampling">
+          <div class="row">
+            <b id="sampleText"></b><span id="samplePct"></span>
+          </div>
+          <progress
+            id="sampleBar"
+            value="0"
+            max="1"
+            aria-label="Durée analysée"
+          ></progress>
+        </div>
+        <div class="summary">
+          <small>Image</small><b id="visualSummary"></b>
+        </div>
+        <div class="summary"><small>Son</small><b id="soundSummary"></b></div>
+        <button id="gap" class="small"></button>
+      </section>
+      <div class="layout">
+        <section class="preview">
+          <div class="panel">
+            <div class="panelhead">
+              <span class="label">APERÇU</span
+              ><span class="chip" id="seen">Aucune source</span>
+              <div class="grow"></div>
+              <button
+                id="peek"
+                class="small plain"
+                disabled
+                title="Maintenez pour voir la source sans masque"
+              >
+                <i data-i="eye"></i>Maintenir pour comparer
+              </button>
+            </div>
+            <div id="monitor">
+              <div id="empty">
+                <div class="pattern"></div>
+                <div class="splash">
+                  <div class="illustration">
+                    <svg
+                      viewBox="0 0 224 124"
+                      width="100%"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <rect
+                        x="44"
+                        y="15"
+                        width="143"
+                        height="102"
+                        rx="11"
+                        transform="rotate(-8 44 15)"
+                        fill="#244458"
+                        stroke="#466679"
+                      />
+                      <rect
+                        x="27"
+                        y="19"
+                        width="168"
+                        height="101"
+                        rx="10"
+                        fill="#f1f7f8"
+                      />
+                      <path
+                        d="M27 29a10 10 0 0 1 10-10h148a10 10 0 0 1 10 10v11H27z"
+                        fill="#aac3cd"
+                      />
+                      <circle cx="39" cy="30" r="2.5" fill="#446071" />
+                      <circle cx="48" cy="30" r="2.5" fill="#446071" />
+                      <circle cx="57" cy="30" r="2.5" fill="#446071" />
+                      <path
+                        d="M43 57h41m-41 16h30m-30 16h39m-39 16h32m25-48h60m-60 16h70m-70 16h58m-58 16h46"
+                        stroke="#acc2cd"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                      />
+                      <rect
+                        x="91"
+                        y="48"
+                        width="91"
+                        height="47"
+                        rx="5"
+                        fill="#102c43"
+                      />
+                      <path
+                        d="M102 61h63m-63 11h49m-49 11h58"
+                        stroke="#467084"
+                        stroke-linecap="round"
+                        stroke-width="4"
+                      />
+                      <circle cx="184" cy="91" r="24" fill="#62e4c7" />
+                      <rect
+                        x="174"
+                        y="88"
+                        width="20"
+                        height="14"
+                        rx="3"
+                        fill="#0d3740"
+                      />
+                      <path
+                        d="M178 88v-5a6 6 0 0 1 12 0v5"
+                        stroke="#0d3740"
+                        stroke-width="3"
+                      />
+                    </svg>
+                  </div>
+                  <h2>Choisissez votre capture</h2>
+                  <p>MP4, M4V ou MOV · vidéo H.264</p>
+                  <div class="row">
+                    <button id="choose" class="mint">
+                      <i data-i="folder"></i>Ouvrir une vidéo</button
+                    ><button class="glass" id="demo">
+                      <i data-i="play"></i>Essayer la démo
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div id="screen" hidden>
+                <video
+                  id="video"
+                  preload="auto"
+                  playsinline
+                  disablepictureinpicture
+                ></video>
+                <div id="cover"></div>
+                <div id="selection" hidden></div>
+              </div>
+            </div>
+            <div class="transport">
+              <div id="track">
+                <div id="marks"></div>
+                <input
+                  type="range"
+                  id="seek"
+                  min="0"
+                  step="0.001"
+                  value="0"
+                  aria-label="Position de lecture"
+                  disabled
+                />
+              </div>
+              <div class="row">
+                <button
+                  class="icon plain ctl"
+                  id="back"
+                  title="Reculer de 5 secondes"
+                >
+                  <i data-i="back"></i>
+                </button>
+                <button class="icon navy ctl" id="play" title="Lecture / pause">
+                  <i data-i="play"></i>
+                </button>
+                <button
+                  class="icon plain ctl"
+                  id="next"
+                  title="Avancer de 5 secondes"
+                >
+                  <i data-i="next"></i>
+                </button>
+                <span class="time"
+                  ><strong id="current">00:00</strong> /
+                  <span id="total">00:00</span></span
+                >
+                <div class="grow"></div>
+                <select id="speed" class="ctl" aria-label="Vitesse">
+                  <option value=".5">0,5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.5">1,5×</option>
+                  <option value="2">2×</option>
+                </select>
+                <button
+                  id="sound"
+                  title="Son de l’aperçu"
+                  class="icon plain ctl"
+                >
+                  <i data-i="sound"></i>
+                </button>
+                <button
+                  id="full"
+                  title="Agrandir l’aperçu"
+                  class="icon plain ctl"
+                >
+                  <i data-i="expand"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="panel quick">
+            <div class="row">
+              <i data-i="draw"></i><b>Tracez un rectangle sur la vidéo</b>
+              <div class="grow"></div>
+              <button id="undo" class="plain small" disabled>
+                <i data-i="undo"></i>Annuler
+              </button>
+            </div>
+            <p>
+              Chaque zone couvre toute la vidéo par défaut. Modifiez sa durée
+              dans « Zones ».
+            </p>
+            <div class="row wrap">
+              <button class="small ctl preset" data-p="title">
+                + Titre Access</button
+              ><button class="small ctl preset" data-p="zoom">
+                + Vignette Zoom</button
+              ><button class="small ctl preset" data-p="sheet">
+                + Zone de données</button
+              ><button class="small ctl preset" data-p="all">
+                + Écran entier
+              </button>
+            </div>
+          </div>
+        </section>
+        <aside class="panel right">
+          <div id="tabs">
+            <button data-tab="detect" class="on">Analyse</button
+            ><button data-tab="zones">Zones <span id="num">0</span></button
+            ><button data-tab="audio">Audio</button>
+          </div>
+          <section class="pane" id="detect">
+            <h2>Détection automatique</h2>
+            <p>
+              Le texte et les visages sont recherchés sur les images
+              échantillonnées.
+            </p>
+            <div class="checks">
+              <label
+                ><input type="checkbox" checked disabled /><span
+                  >Coordonnées et identifiants<small
+                    >Téléphones, e-mails, CIN, chemins, mots de passe et champs
+                    nominatifs.</small
+                  ></span
+                ></label
+              >
+              <label
+                ><input type="checkbox" id="rows" checked /><span
+                  >Protection renforcée des tableaux<small
+                    >Couvre les lignes sensibles et les données sous les
+                    en-têtes détectés.</small
+                  ></span
+                ></label
+              >
+              <label
+                ><input type="checkbox" id="faces" checked /><span
+                  >Visages et photos de profil<small
+                    >Recherche les visages visibles à l’écran.</small
+                  ></span
+                ></label
+              >
+            </div>
+            <label class="field" for="terms"
+              >Noms et mots à masquer <small>Facultatif</small></label
+            >
+            <textarea
+              id="terms"
+              rows="2"
+              placeholder="Un nom ou une expression par ligne"
+              spellcheck="false"
+              autocomplete="off"
+            ></textarea>
+            <div class="row spaced">
+              <label for="step" class="field">Une image toutes les</label
+              ><select id="step">
+                <option value=".25">0,25 s</option>
+                <option value=".5">0,5 s</option>
+                <option value="1" selected>1 s</option>
+                <option value="2">2 s</option>
+              </select>
+            </div>
+            <button class="primary wide ctl" id="scan">
+              <i data-i="scan"></i>Analyser toute la vidéo
+            </button>
+            <button id="test" class="plain wide ctl">
+              Analyser 60 s à partir du curseur
+            </button>
+            <div class="caution">
+              <i data-i="info"></i
+              ><span id="scaninfo"
+                >Une donnée affichée brièvement peut échapper à l’analyse.
+                Vérifiez toute la vidéo.</span
+              >
+            </div>
+          </section>
+          <section class="pane" id="zones" hidden>
+            <h2>Zones à masquer</h2>
+            <p>
+              Cliquez sur une zone pour vérifier son emplacement et modifier ses
+              horaires.
+            </p>
+            <div class="row spaced">
+              <label for="style" class="field">Rendu vidéo</label
+              ><select id="style" class="ctl">
+                <option value="solid">Opaque</option>
+                <option value="blur">Flou fort</option>
+              </select>
+            </div>
+            <div class="caution" id="blurwarn" hidden>
+              Utilisez un masque opaque pour les identifiants privés. Le flou
+              est moins sûr.
+            </div>
+            <div class="editor" id="edit" hidden></div>
+            <div class="row spaced">
+              <label class="field" for="filter">Afficher</label
+              ><select id="filter">
+                <option value="all">Toutes les zones</option>
+                <option value="now">À cet instant</option>
+                <option value="manual">Manuelles</option>
+                <option value="auto">Automatiques</option>
+              </select>
+            </div>
+            <div id="list" class="list"></div>
+            <button id="more" class="small wide" hidden>
+              Afficher la suite
+            </button>
+            <div class="row spaced">
+              <button class="small plain danger" id="clear">
+                Retirer les détections
+              </button>
+            </div>
+          </section>
+          <section class="pane" id="audio" hidden>
+            <h2>Confidentialité audio</h2>
+            <p>
+              L’analyse visuelle ne détecte pas les informations prononcées.
+              Écoutez le cours et coupez les passages concernés.
+            </p>
+            <div class="checks">
+              <label
+                ><input type="checkbox" id="silent" class="ctl" /><span
+                  >Retirer toute la piste audio<small
+                    >Sinon, la première piste est conservée avec les silences
+                    ajoutés.</small
+                  ></span
+                ></label
+              >
+            </div>
+            <button id="mute" class="wide primary ctl">
+              <i data-i="mute"></i>Ajouter un silence ici
+            </button>
+            <p>Ajustez ses limites pour couvrir la phrase entière.</p>
+            <div class="editor" id="aedit" hidden></div>
+            <div class="list" id="alist"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <dialog id="progress">
+      <div class="row">
+        <i data-i="scan"></i>
+        <h2 id="jobtitle">Analyse en cours</h2>
+      </div>
+      <div id="stat"></div>
+      <progress id="bar" value="0" max="1"></progress>
+      <p id="estimate"></p>
+      <div class="row end"><button id="cancel">Arrêter</button></div>
+    </dialog>
+    <dialog id="modal">
+      <h2 id="modalTitle"></h2>
+      <div id="modalBody"></div>
+      <div class="row end wrap" id="buttons"></div>
+    </dialog>
+    <div id="toast" hidden role="status"></div>
+  </body>
+</html>
