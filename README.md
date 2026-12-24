@@ -8,6 +8,12 @@ Protégez les données visibles dans une capture de cours avant de la partager. 
 
 ![Contrôle de la durée analysée et des masques sur un fichier fictif](docs/review.jpg)
 
+## In English
+
+EPG Masque is a local video redaction studio for recorded course videos. It scans a recording for text with OCR (Tesseract, French and English) and for faces with the YuNet model in OpenCV. You review and correct each mask and the time range where it applies, then export a new MP4. It can also silence parts of the audio or drop the audio track. Analysis, preview and encoding all run on your own computer.
+
+**Built with** Python 3.12, OpenCV, Tesseract (tesserocr), PyAV and a browser interface in plain JavaScript, with tests on Windows and Ubuntu. The interface and the guides below are in French.
+
 ## Premier démarrage sous Windows
 
 1. Installez Python 3.12 x64 avec le lanceur `py`. Téléchargez le dépôt avec **Code → Download ZIP** et extrayez tout le dossier sur un disque local.
